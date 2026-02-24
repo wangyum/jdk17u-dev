@@ -2805,16 +2805,19 @@ JNI_END
 
 static oop lock_gc_or_pin_object(JavaThread* thread, jobject obj) {
   if (Universe::heap()->supports_object_pinning()) {
+    NoSafepointVerifier nsv;
     const oop o = JNIHandles::resolve_non_null(obj);
     return Universe::heap()->pin_object(thread, o);
   } else {
+    Handle h(thread, JNIHandles::resolve_non_null(obj));
     GCLocker::lock_critical(thread);
-    return JNIHandles::resolve_non_null(obj);
+    return h();
   }
 }
 
 static void unlock_gc_or_unpin_object(JavaThread* thread, jobject obj) {
   if (Universe::heap()->supports_object_pinning()) {
+    NoSafepointVerifier nsv;
     const oop o = JNIHandles::resolve_non_null(obj);
     return Universe::heap()->unpin_object(thread, o);
   } else {
